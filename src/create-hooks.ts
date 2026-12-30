@@ -47,7 +47,7 @@ export function createHooks({
   const resolve: ResolveHookSync = (specifier, context, nextResolve) => {
     const { parentURL } = context;
     if (parentURL !== undefined && isTypescriptFile(parentURL)) {
-      const { resolvedModule } = moduleResolver.resolveModuleName(specifier, fileURLToPath(parentURL));
+      const { resolvedModule } = moduleResolver.resolveModuleName(specifier, path.dirname(fileURLToPath(parentURL)));
 
       if (resolvedModule && !definitionExtensions.has(resolvedModule.extension)) {
         return {

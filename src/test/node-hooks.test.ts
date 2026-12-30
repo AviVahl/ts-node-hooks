@@ -202,4 +202,25 @@ console.log(greet('World'));
     equal(status, 0, output);
     equal(output, "Hello, World!", output);
   });
+
+  it("supports relative imports that use .js extensions", () => {
+    using tempDir = createTempDirectory();
+    initNpmPackage(tempDir.path);
+    const mainFilePath = join(tempDir.path, "main.ts");
+    writeFileSync(
+      mainFilePath,
+      `
+import { greet } from './helper.js';
+console.log(greet('World'));
+`,
+    );
+
+    const helperFilePath = join(tempDir.path, "helper.ts");
+    writeFileSync(helperFilePath, `export function greet(name: string) { return \`Hello, \${name}!\`; }`);
+
+    const { status, output } = spawnNodeWithHooks(mainFilePath);
+
+    equal(status, 0, output);
+    equal(output, "Hello, World!", output);
+  });
 });

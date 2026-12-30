@@ -224,6 +224,43 @@ console.log(greet('World'));
     equal(output, "Hello, World!", output);
   });
 
+  it("supports resolution based on import conditions", () => {
+    using tempDir = createTempDirectory();
+    initNpmPackage(tempDir.path);
+
+    const packageDir = join(tempDir.path, "node_modules", "conditional-package");
+    mkdirSync(packageDir);
+    const conditionalPackageJson = {
+      name: "conditional-package",
+      version: "1.0.0",
+      exports: {
+        ".": {
+          import: "./import.ts",
+          require: "./require.ts",
+          default: "./default.ts",
+        },
+      },
+    };
+    writeFileSync(join(packageDir, "package.json"), JSON.stringify(conditionalPackageJson, null, 2) + "\n");
+    writeFileSync(join(packageDir, "import.ts"), `export const resolution = "import";\n`);
+    writeFileSync(join(packageDir, "require.ts"), `export const resolution = "require";\n`);
+    writeFileSync(join(packageDir, "default.ts"), `export const resolution = "default";\n`);
+
+    const mainFilePath = join(tempDir.path, "main.mts");
+    writeFileSync(mainFilePath, `import { resolution } from "conditional-package";\nconsole.log(resolution);\n`);
+
+    const importResult = spawnNodeWithHooks(mainFilePath);
+    equal(importResult.status, 0, importResult.output);
+    equal(importResult.output, "import");
+
+    const requireFilePath = join(tempDir.path, "main.cts");
+    writeFileSync(requireFilePath, `import { resolution } from "conditional-package";\nconsole.log(resolution);\n`);
+
+    const requireResult = spawnNodeWithHooks(requireFilePath);
+    equal(requireResult.status, 0, requireResult.output);
+    equal(requireResult.output, "require");
+  });
+
   it("supports rewriteRelativeImportExtensions in tsconfig.json", () => {
     using tempDir = createTempDirectory();
     initNpmPackage(tempDir.path);

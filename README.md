@@ -53,16 +53,14 @@ const compilerOptions: ts.CompilerOptions = {
 
 ```ts
 import { registerHooks } from "node:module";
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-import { createHooks, parseTsconfig } from "ts-node-hooks/lib";
-
-const tsconfigPath = fileURLToPath(new URL("./my-custom-tsconfig.json", import.meta.url));
+import { createHooks } from "ts-node-hooks/lib";
 
 registerHooks(
   createHooks({
-    compilerOptions: parseTsconfig(tsconfigPath),
-    cwd: dirname(tsconfigPath),
+    cwd: process.cwd(),
+    compilerOptions: {
+      // custom compiler options
+    }
   }),
 );
 ```

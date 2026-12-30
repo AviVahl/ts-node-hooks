@@ -14,23 +14,30 @@ export const defaultCompilerOptions: ts.CompilerOptions = {
 
 export interface CreateDefaultHooksOptions {
   cwd: string;
+  tsAPI?: ts.API;
 }
 
-export function createDefaultHooks({ cwd }: CreateDefaultHooksOptions): RegisterHooksOptions {
+export function createDefaultHooks({
+  cwd,
+  tsAPI = new ts.API({ cwd }),
+}: CreateDefaultHooksOptions): RegisterHooksOptions {
   const tsconfigPath = findFileUpSync(cwd, "tsconfig.json");
-  const compilerOptions = tsconfigPath ? parseTsconfig(tsconfigPath) : defaultCompilerOptions;
-  return createHooks({ cwd, compilerOptions });
+  const compilerOptions = tsconfigPath ? tsAPI.parseConfigFile(tsconfigPath).options : defaultCompilerOptions;
+  return createHooks({ cwd, compilerOptions, tsAPI });
 }
 
 export interface CreateHooksOptions {
   cwd: string;
   compilerOptions: ts.CompilerOptions;
+  tsAPI?: ts.API;
 }
 
-export function createHooks({ cwd, compilerOptions }: CreateHooksOptions): RegisterHooksOptions {
-  const api = new ts.API({ cwd });
-
-  const moduleResolver = api.createModuleResolver(compilerOptions);
+export function createHooks({
+  cwd,
+  compilerOptions,
+  tsAPI = new ts.API({ cwd }),
+}: CreateHooksOptions): RegisterHooksOptions {
+  const moduleResolver = tsAPI.createModuleResolver(compilerOptions);
   const executionCompilerOptions = adjustForExecution(compilerOptions);
   const isCommonJsOptions = executionCompilerOptions.module === ts.ModuleKind.CommonJS;
   const definitionExtensions = new Set<string>([".d.ts", ".d.cts", ".d.mts"]);
@@ -58,7 +65,7 @@ export function createHooks({ cwd, compilerOptions }: CreateHooksOptions): Regis
       const filePath = fileURLToPath(url);
       const source = fs.readFileSync(filePath, "utf8");
       return {
-        source: api.transpileModule(source, {
+        source: tsAPI.transpileModule(source, {
           fileName: filePath,
           compilerOptions: executionCompilerOptions,
         }).outputText,
@@ -93,11 +100,7 @@ function isModuleKindNode(moduleKind: ts.ModuleKind): boolean {
   return moduleKind >= ts.ModuleKind.Node16 && moduleKind <= ts.ModuleKind.NodeNext;
 }
 
-export function parseTsconfig(tsconfigPath: string): ts.CompilerOptions {
-  return new ts.API().parseConfigFile(tsconfigPath).options;
-}
-
-export function findFileUpSync(directoryPath: string, fileName: string): string | undefined {
+function findFileUpSync(directoryPath: string, fileName: string): string | undefined {
   for (const directoryInChain of pathChainToRoot(directoryPath)) {
     const filePath = path.join(directoryInChain, fileName);
     try {

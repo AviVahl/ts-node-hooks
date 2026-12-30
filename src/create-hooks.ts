@@ -93,6 +93,7 @@ function adjustForExecution(originalOptions: ts.CompilerOptions): ts.CompilerOpt
   options.mapRoot = options.sourceRoot = undefined;
   options.outDir = undefined;
   options.noEmit = undefined;
+  options.rewriteRelativeImportExtensions = undefined;
   return options;
 }
 

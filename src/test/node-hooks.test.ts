@@ -223,4 +223,32 @@ console.log(greet('World'));
     equal(status, 0, output);
     equal(output, "Hello, World!", output);
   });
+
+  it("supports rewriteRelativeImportExtensions in tsconfig.json", () => {
+    using tempDir = createTempDirectory();
+    initNpmPackage(tempDir.path);
+    const tsconfigContents = {
+      compilerOptions: {
+        rewriteRelativeImportExtensions: true,
+        allowImportingTsExtensions: true,
+      },
+    };
+    writeFileSync(join(tempDir.path, "tsconfig.json"), JSON.stringify(tsconfigContents, null, 2) + "\n");
+    const mainFilePath = join(tempDir.path, "main.ts");
+    writeFileSync(
+      mainFilePath,
+      `
+import { greet } from './helper.ts';
+console.log(greet('World'));
+`,
+    );
+
+    const helperFilePath = join(tempDir.path, "helper.ts");
+    writeFileSync(helperFilePath, `export function greet(name: string) { return \`Hello, \${name}!\`; }`);
+
+    const { status, output } = spawnNodeWithHooks(mainFilePath);
+
+    equal(status, 0, output);
+    equal(output, "Hello, World!", output);
+  });
 });

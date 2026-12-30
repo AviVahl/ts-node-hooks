@@ -14,7 +14,7 @@ describe("ts-node-hooks", () => {
     return { path, [Symbol.dispose]: () => rmSync(path, { recursive: true, force: true }) };
   }
 
-  async function initNpmPackage(directoryPath: string, moduleType?: "commonjs" | "module") {
+  function initNpmPackage(directoryPath: string, moduleType?: "commonjs" | "module") {
     const packageJson = { name: "test-package", version: "1.0.0", type: moduleType };
     writeFileSync(join(directoryPath, "package.json"), JSON.stringify(packageJson, null, 2) + "\n");
     const targetNodeModules = join(directoryPath, "node_modules");

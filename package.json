@@ -1,0 +1,60 @@
+{
+  "name": "ts-node-hooks",
+  "version": "1.0.0",
+  "description": "TypeScript support for Node.js",
+  "type": "module",
+  "exports": {
+    ".": "./dist/register.js",
+    "./lib": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "clean": "node -e \"fs.rmSync('./dist', { recursive: true, force: true })\"",
+    "prebuild": "npm run clean",
+    "build": "tsc",
+    "pretest": "npm run build",
+    "test": "node --test --enable-source-maps \"./dist/test/**/*.test.js\"",
+    "prepack": "npm run build",
+    "prettify": "prettier . --write"
+  },
+  "devDependencies": {
+    "@types/node": "24",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~7.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!*/test"
+  ],
+  "keywords": [
+    "typescript",
+    "node",
+    "hooks",
+    "register",
+    "loader"
+  ],
+  "author": {
+    "name": "Avi Vahl",
+    "url": "https://github.com/AviVahl"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AviVahl/ts-node-hooks.git"
+  },
+  "homepage": "https://github.com/AviVahl/ts-node-hooks",
+  "license": "MIT",
+  "prettier": {
+    "printWidth": 120
+  }
+}
